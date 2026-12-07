@@ -11,7 +11,8 @@ Steps (marker panels, labels and QC regions: coast_paper/marker_panels.yaml):
              counts, log counts per bin and the complexity residual) and coast.pp.doublets (tiers 2, 3, 4 discard;
              glomeruli exempt; regions and adjacency of qc_regions)
   pass 1     coast.pp.filter_genes (5 % of units, 20 counts, panel genes kept), normalize, integrate (Harmony on
-             sample, variable genes in every condition), Leiden (resolution 2), coast.tl.label_clusters
+             sample, variable genes in every condition), Leiden (resolution 2), coast.tl.label_clusters (a cluster
+             whose two best panels belong to different families and score within 0.2 is split once more)
   pass 2     the nephron tubule labels only (drop_classes, rejected and Unassigned removed), the same steps again
   curve      coast.tl.pseudostructure on the 50 Harmony dimensions, oriented by the axis_anchors (early -> late)
 
@@ -37,6 +38,7 @@ from coast_paper import layout  # noqa: E402
 
 OUT = 'coast_runs'
 SEED = 0
+SUBCLUSTER_MARGIN = 0.2   # label_clusters splits a cluster torn between two structure families
 
 
 def parse_args(argv=None):
@@ -155,7 +157,8 @@ def two_pass(qc, P: dict, exclude_genes=(), pre_umap: bool = False):
         sc.pp.neighbors(pre, use_rep='X_pca', n_neighbors=25, transformer='sklearn', random_state=SEED)
         sc.tl.umap(pre, min_dist=0.3, random_state=SEED)
         p1.obsm['X_umap_pre_harmony'] = pre.obsm['X_umap']
-    scores = coast.tl.label_clusters(p1, P['label_panels'], cluster_key='leiden_coarse', key_added='segment_class')
+    scores = coast.tl.label_clusters(p1, P['label_panels'], cluster_key='leiden_coarse', key_added='segment_class',
+                                     subcluster_margin=SUBCLUSTER_MARGIN, family=P['label_to_family'], random_state=SEED)
     rejected = P.get('rejected_labels', {})
     family = P['label_to_family']
     label = p1.obs['segment_class'].astype(str).replace(rejected)
@@ -165,7 +168,7 @@ def two_pass(qc, P: dict, exclude_genes=(), pre_umap: bool = False):
     drop = set(P['drop_classes']) | set(rejected.values()) | {'Unassigned'}
     tubule = ~p1.obs['coarse_class'].astype(str).isin(drop) & ~label.isin(drop)
     p2 = _pass(units[tubule.to_numpy()].copy(), P, 'condition', exclude, 'leiden_pass2')
-    for col in ('segment_class', 'coarse_class', 'broad_tubule_marker_call', 'leiden_coarse'):
+    for col in ('segment_class', 'coarse_class', 'broad_tubule_marker_call', 'leiden_coarse', 'leiden_coarse_sub'):
         p2.obs[col] = p1.obs.loc[p2.obs_names, col].astype(str).astype('category')
     coast.tl.pseudostructure(p2, early_genes=P['axis_anchors']['early'], late_genes=P['axis_anchors']['late'],
                              seed=SEED)
