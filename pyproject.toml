@@ -9,7 +9,7 @@ description = "Analysis and figure code of the COAST paper: the two COAST fits, 
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-    "coast @ git+https://github.com/edmundtsou/COAST.git",
+    "coast @ git+https://github.com/edmundtsou/COAST.git@e2bd1d0",
     "numpy",
     "scipy",
     "pandas",

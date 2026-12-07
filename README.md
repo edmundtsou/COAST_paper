@@ -79,6 +79,8 @@ python scripts/shape_clusters.py --run hvm
 python scripts/fig5_interpret.py
 python scripts/fig5_panels.py
 python scripts/fig5_figure.py
+python scripts/fig5_mouse_human_inputs.py
+python scripts/fig5_mouse_human_figure.py
 
 # Fig. 6: control vs AKI along the PT
 python scripts/fig6_placement.py
@@ -124,6 +126,7 @@ AKI units change label.
 | `fig5_interpret.py`, `fig6_interpret.py` | Follow-up checks of every call (admixture, cortical units, robustness of pathway calls and handoff shifts). |
 | `fig6_placement.py` | Fig. 6 check: the IR sections placed on an axis built without the injury-responsive genes. |
 | `fig5_panels.py`, `fig6_panels.py`, `fig5_figure.py`, `fig6_figure.py`, `fig56_examples.py` | Panels and the composed Figs. 5 and 6; example genes and pathways chosen by stated rules from the current screen. |
+| `fig5_mouse_human_inputs.py`, `fig5_mouse_human_figure.py` | The mouse vs human figure of the paper: switch classes, mouse S2-defining genes and PT tubules from the Fig. 5 screen, then the figure. |
 | `paper_numbers.py` | Every number quoted in the Fig. 5 and 6 Results, recomputed from the outputs. |
 
 The shared package `coast_paper` holds the data layout (`layout.py`), the marker panels and labels of the mouse
